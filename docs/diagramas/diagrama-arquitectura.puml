@@ -1,0 +1,82 @@
+﻿@startuml
+title Proyecto MPOO - Arquitectura del sistema
+
+skinparam componentStyle rectangle
+skinparam linetype ortho
+
+package "Presentación" {
+    class Main
+    class ConsolaDemostracion
+    class MensajeriaController
+    class ErrorHandler
+}
+
+package "API REST - controller" {
+    class MensajeriaRestController
+    class MensajeriaRestExceptionHandler
+    class ApiDtos
+}
+
+package "Servicios - service" {
+    class UsuarioContactoService
+    class ChatMensajeriaService
+}
+
+package "Repositorios - repository" {
+    interface UsuarioRepository
+    class UsuarioRepositoryMemoria
+    interface ChatRepository
+    class ChatRepositoryMemoria
+}
+
+package "Dominio - domain" {
+    class Usuario
+    class Contacto
+    class Chat
+    class GrupoChat
+    class Mensaje
+    class MensajeTexto
+}
+
+package "Excepciones - exception" {
+    class MensajeriaException
+    class UsuarioNoEncontradoException
+    class ContactoInvalidoException
+    class OperacionNoPermitidaException
+}
+
+Main ..> MensajeriaRestController : inicia Spring Boot
+ConsolaDemostracion ..> UsuarioContactoService
+ConsolaDemostracion ..> ChatMensajeriaService
+
+MensajeriaController --> UsuarioContactoService
+MensajeriaController --> ChatMensajeriaService
+MensajeriaController --> ErrorHandler
+
+MensajeriaRestController --> UsuarioContactoService
+MensajeriaRestController --> ChatMensajeriaService
+MensajeriaRestController ..> ApiDtos
+
+MensajeriaRestExceptionHandler ..> MensajeriaException
+
+UsuarioContactoService --> UsuarioRepository
+ChatMensajeriaService --> UsuarioRepository
+ChatMensajeriaService --> ChatRepository
+
+UsuarioRepositoryMemoria ..|> UsuarioRepository
+ChatRepositoryMemoria ..|> ChatRepository
+
+UsuarioRepositoryMemoria ..> Usuario
+ChatRepositoryMemoria ..> Chat
+
+UsuarioContactoService ..> Usuario
+UsuarioContactoService ..> Contacto
+ChatMensajeriaService ..> Chat
+ChatMensajeriaService ..> GrupoChat
+ChatMensajeriaService ..> MensajeTexto
+
+UsuarioNoEncontradoException --|> MensajeriaException
+ContactoInvalidoException --|> MensajeriaException
+OperacionNoPermitidaException --|> MensajeriaException
+
+@enduml

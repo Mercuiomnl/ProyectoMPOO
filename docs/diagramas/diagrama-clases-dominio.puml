@@ -1,0 +1,145 @@
+﻿@startuml
+title Proyecto MPOO - Diagrama de clases del dominio
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+package "domain" {
+
+    class Usuario {
+        - id : long
+        - nombre : String
+        - nombreUsuario : String
+        - telefono : String
+        - contactos : List<Contacto>
+        --
+        + Usuario(id, nombre, nombreUsuario, telefono)
+        + getId() : long
+        + getNombre() : String
+        + getNombreUsuario() : String
+        + getTelefono() : String
+        + getContactos() : List<Contacto>
+        + agregarContacto(contacto) : void
+        + eliminarContacto(idUsuario) : boolean
+        + buscarContacto(idUsuario) : Contacto
+    }
+
+    class Contacto {
+        - usuario : Usuario
+        - nombrePersonalizado : String
+        - fijado : boolean
+        - grupos : Set<String>
+        --
+        + Contacto(usuario, nombrePersonalizado)
+        + getUsuario() : Usuario
+        + getNombrePersonalizado() : String
+        + setNombrePersonalizado(nombre) : void
+        + isFijado() : boolean
+        + fijar() : void
+        + desfijar() : void
+        + agregarGrupo(grupo) : boolean
+        + eliminarGrupo(grupo) : boolean
+        + getGrupos() : Set<String>
+    }
+
+    class Chat {
+        - id : long
+        - participantes : Set<Usuario>
+        - mensajes : List<Mensaje>
+        - fechaCreacion : LocalDateTime
+        - activo : boolean
+        --
+        + Chat(id, participanteA, participanteB)
+        + getId() : long
+        + getParticipantes() : Set<Usuario>
+        + getMensajes() : List<Mensaje>
+        + getFechaCreacion() : LocalDateTime
+        + isActivo() : boolean
+        + validarActivo() : void
+        + setActivo(activo) : void
+        + esParticipante(idUsuario) : boolean
+        + agregarParticipante(usuario) : void
+        + eliminarParticipante(usuario) : void
+        + agregarMensaje(mensaje) : void
+    }
+
+    class GrupoChat {
+        - nombreGrupo : String
+        - administradores : Set<Usuario>
+        - creador : Usuario
+        --
+        + GrupoChat(id, nombreGrupo, creador)
+        + getNombreGrupo() : String
+        + getAdministradores() : Set<Usuario>
+        + getCreador() : Usuario
+        + esAdministrador(idUsuario) : boolean
+        + validarPermisoAdministrador(solicitante) : void
+        + renombrarGrupo(nuevoNombre) : void
+        + promoverAdministrador(usuario) : void
+        + agregarParticipante(usuario) : void
+        + eliminarParticipante(usuario) : void
+    }
+
+    abstract class Mensaje {
+        - id : long
+        - remitente : Usuario
+        - fechaEnvio : LocalDateTime
+        - estadosLectura : Map<Long, EstadoMensaje>
+        - usuariosQueEliminaron : Set<Long>
+        --
+        + getId() : long
+        + getRemitente() : Usuario
+        + getFechaEnvio() : LocalDateTime
+        + getEstadosLectura() : Map<Long, EstadoMensaje>
+        + getUsuariosQueEliminaron() : Set<Long>
+        + registrarDestinatario(idUsuario) : void
+        + marcarComoLeido(idUsuario) : void
+        + obtenerEstadoLectura(idUsuario) : EstadoMensaje
+        + eliminarParaUsuario(idUsuario) : void
+        + estaEliminadoPara(idUsuario) : boolean
+        + obtenerResumenContenido() : String
+    }
+
+    class MensajeTexto {
+        - contenido : String
+        --
+        + MensajeTexto(id, remitente, contenido)
+        + getContenido() : String
+        + editarContenido(nuevoContenido) : void
+        + obtenerResumenContenido() : String
+    }
+
+    enum EstadoMensaje {
+        NO_LEIDO
+        LEIDO
+    }
+
+    GrupoChat --|> Chat
+    MensajeTexto --|> Mensaje
+
+    Usuario "1" *-- "0..*" Contacto : agenda
+    Contacto "0..*" --> "1" Usuario : usuario asociado
+
+    Chat "0..*" -- "0..*" Usuario : participantes
+    Chat "1" *-- "0..*" Mensaje : historial
+    Mensaje "0..*" --> "1" Usuario : remitente
+
+    GrupoChat "0..*" -- "0..*" Usuario : administradores
+    GrupoChat "0..*" --> "1" Usuario : creador
+
+    Mensaje ..> EstadoMensaje : estados de lectura
+}
+
+note right of Mensaje
+  La lectura y eliminación
+  se registran por ID de usuario.
+end note
+
+note bottom of Chat
+  Chat representa conversaciones
+  individuales y es la clase base
+  de GrupoChat.
+end note
+
+@enduml
