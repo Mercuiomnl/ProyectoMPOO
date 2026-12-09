@@ -1,0 +1,64 @@
+@baseUrl = http://localhost:8080
+
+### Registrar a Ana (esperado: 201; ID 1 en una instancia recién iniciada)
+# @name registrarAna
+POST {{baseUrl}}/api/usuarios
+Content-Type: application/json
+
+{
+  "nombre": "Ana",
+  "nombreUsuario": "ana-demo",
+  "telefono": "5550000001"
+}
+
+### Registrar a Bruno (esperado: 201; ID 2 en una instancia recién iniciada)
+# @name registrarBruno
+POST {{baseUrl}}/api/usuarios
+Content-Type: application/json
+
+{
+  "nombre": "Bruno",
+  "nombreUsuario": "bruno-demo",
+  "telefono": "5550000002"
+}
+
+### Listar usuarios (esperado: 200 y dos elementos)
+GET {{baseUrl}}/api/usuarios
+
+### Crear un chat individual entre Ana y Bruno (esperado: 201; ID 1)
+POST {{baseUrl}}/api/chats/individual
+Content-Type: application/json
+
+{
+  "idUsuario1": 1,
+  "idUsuario2": 2
+}
+
+### Enviar mensaje como Ana (esperado: 201; ID de mensaje 1)
+POST {{baseUrl}}/api/chats/1/mensajes
+Content-Type: application/json
+
+{
+  "idRemitente": 1,
+  "contenido": "Hola, este es un mensaje de verificacion."
+}
+
+### Consultar mensajes visibles para Bruno (esperado: 200)
+GET {{baseUrl}}/api/chats/1/mensajes?idUsuario=2
+
+### Marcar el mensaje como leído por Bruno (esperado: 204)
+PATCH {{baseUrl}}/api/chats/1/mensajes/1/lectura
+Content-Type: application/json
+
+{
+  "idUsuario": 2
+}
+
+### Provocar validación de contenido vacío (esperado: 400 y codigo SOLICITUD_INVALIDA)
+POST {{baseUrl}}/api/chats/1/mensajes
+Content-Type: application/json
+
+{
+  "idRemitente": 1,
+  "contenido": " "
+}

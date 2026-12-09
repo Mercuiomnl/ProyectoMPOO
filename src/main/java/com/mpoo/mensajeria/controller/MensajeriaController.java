@@ -4,7 +4,6 @@ import com.mpoo.mensajeria.domain.Chat;
 import com.mpoo.mensajeria.domain.Contacto;
 import com.mpoo.mensajeria.domain.GrupoChat;
 import com.mpoo.mensajeria.domain.Mensaje;
-import com.mpoo.mensajeria.domain.MensajeImagen;
 import com.mpoo.mensajeria.domain.MensajeTexto;
 import com.mpoo.mensajeria.domain.Usuario;
 import com.mpoo.mensajeria.service.ChatMensajeriaService;
@@ -89,12 +88,12 @@ public class MensajeriaController {
         chatMensajeriaService.eliminarParticipanteGrupo(idChat, idSolicitante, idParticipanteAEliminar);
     }
 
-    public MensajeTexto enviarMensajeTexto(long idChat, long idRemitente, String contenido) {
-        return chatMensajeriaService.enviarMensajeTexto(idChat, idRemitente, contenido);
+    public void promoverAdministradorGrupo(long idChat, long idSolicitante, long idUsuarioPromovido) {
+        chatMensajeriaService.promoverAdministradorGrupo(idChat, idSolicitante, idUsuarioPromovido);
     }
 
-    public MensajeImagen enviarMensajeImagen(long idChat, long idRemitente, String rutaImagen, String formato) {
-        return chatMensajeriaService.enviarMensajeImagen(idChat, idRemitente, rutaImagen, formato);
+    public MensajeTexto enviarMensajeTexto(long idChat, long idRemitente, String contenido) {
+        return chatMensajeriaService.enviarMensajeTexto(idChat, idRemitente, contenido);
     }
 
     public void marcarMensajeComoLeido(long idChat, long idMensaje, long idUsuario) {

@@ -3,7 +3,6 @@ package com.mpoo.mensajeria.service;
 import com.mpoo.mensajeria.domain.Chat;
 import com.mpoo.mensajeria.domain.GrupoChat;
 import com.mpoo.mensajeria.domain.Mensaje;
-import com.mpoo.mensajeria.domain.MensajeImagen;
 import com.mpoo.mensajeria.domain.MensajeTexto;
 import com.mpoo.mensajeria.domain.Usuario;
 import com.mpoo.mensajeria.exception.MensajeriaException;
@@ -24,13 +23,11 @@ public class ChatMensajeriaService {
 
     private final ChatRepository chatRepository;
     private final UsuarioRepository usuarioRepository;
-    private final AtomicLong generadorIdChat;
     private final AtomicLong generadorIdMensaje;
 
     public ChatMensajeriaService(ChatRepository chatRepository, UsuarioRepository usuarioRepository) {
         this.chatRepository = Objects.requireNonNull(chatRepository, "El repositorio de chats no puede ser nulo.");
         this.usuarioRepository = Objects.requireNonNull(usuarioRepository, "El repositorio de usuarios no puede ser nulo.");
-        this.generadorIdChat = new AtomicLong(1);
         this.generadorIdMensaje = new AtomicLong(1);
     }
 
@@ -45,7 +42,7 @@ public class ChatMensajeriaService {
         participantes.add(usuario1);
         participantes.add(usuario2);
 
-        long idChat = generadorIdChat.getAndIncrement();
+        long idChat = chatRepository.generarId();
         Chat chat = new Chat(idChat, participantes, LocalDateTime.now());
         chatRepository.guardar(chat);
         return chat;
@@ -65,7 +62,7 @@ public class ChatMensajeriaService {
             }
         }
 
-        long idGrupo = generadorIdChat.getAndIncrement();
+        long idGrupo = chatRepository.generarId();
         GrupoChat grupo = new GrupoChat(idGrupo, nombreGrupo.trim(), creador, participantes, LocalDateTime.now());
         chatRepository.guardar(grupo);
         return grupo;
@@ -76,6 +73,7 @@ public class ChatMensajeriaService {
         Usuario solicitante = obtenerUsuarioValidado(idSolicitante);
         Usuario nuevoParticipante = obtenerUsuarioValidado(idNuevoParticipante);
 
+        grupo.validarActivo();
         validarPermisoAdministrador(grupo, solicitante);
         grupo.agregarParticipante(nuevoParticipante);
     }
@@ -85,8 +83,19 @@ public class ChatMensajeriaService {
         Usuario solicitante = obtenerUsuarioValidado(idSolicitante);
         Usuario objetivo = obtenerUsuarioValidado(idParticipanteAEliminar);
 
+        grupo.validarActivo();
         validarPermisoAdministrador(grupo, solicitante);
         grupo.eliminarParticipante(objetivo);
+    }
+
+    public void promoverAdministradorGrupo(long idChat, long idSolicitante, long idUsuarioPromovido) {
+        GrupoChat grupo = obtenerGrupoValidado(idChat);
+        Usuario solicitante = obtenerUsuarioValidado(idSolicitante);
+        Usuario promovido = obtenerUsuarioValidado(idUsuarioPromovido);
+
+        grupo.validarActivo();
+        validarPermisoAdministrador(grupo, solicitante);
+        grupo.promoverAdministrador(promovido);
     }
 
     public MensajeTexto enviarMensajeTexto(long idChat, long idRemitente, String contenido) {
@@ -103,31 +112,20 @@ public class ChatMensajeriaService {
         return mensaje;
     }
 
-    public MensajeImagen enviarMensajeImagen(long idChat, long idRemitente, String rutaImagen, String formato) {
-        if (rutaImagen == null || rutaImagen.isBlank()) {
-            throw new MensajeriaException("La ruta de la imagen es obligatoria.");
-        }
-        if (formato == null || formato.isBlank()) {
-            throw new MensajeriaException("El formato de la imagen es obligatorio.");
-        }
-        Chat chat = obtenerChatValidado(idChat);
-        Usuario remitente = obtenerUsuarioValidado(idRemitente);
-        validarEsParticipante(chat, remitente);
-
-        long idMensaje = generadorIdMensaje.getAndIncrement();
-        MensajeImagen mensaje = new MensajeImagen(idMensaje, remitente, LocalDateTime.now(), rutaImagen.trim(), formato.trim());
-        chat.agregarMensaje(mensaje);
-        return mensaje;
-    }
-
     public void marcarMensajeComoLeido(long idChat, long idMensaje, long idUsuario) {
         Chat chat = obtenerChatValidado(idChat);
         Usuario usuario = obtenerUsuarioValidado(idUsuario);
         validarEsParticipante(chat, usuario);
+        chat.validarActivo();
 
         Mensaje mensaje = buscarMensajeEnChat(chat, idMensaje);
         if (mensaje.getRemitente().getId() == idUsuario) {
             throw new OperacionNoPermitidaException("El remitente no puede marcar su propio mensaje como leído.");
+        }
+        if (!mensaje.getEstadosLectura().containsKey(idUsuario)) {
+            throw new OperacionNoPermitidaException(
+                    "El usuario no era destinatario del mensaje y no puede marcarlo como leído."
+            );
         }
         mensaje.marcarComoLeido(idUsuario);
     }
@@ -136,6 +134,7 @@ public class ChatMensajeriaService {
         Chat chat = obtenerChatValidado(idChat);
         Usuario usuario = obtenerUsuarioValidado(idUsuario);
         validarEsParticipante(chat, usuario);
+        chat.validarActivo();
 
         Mensaje mensaje = buscarMensajeEnChat(chat, idMensaje);
         mensaje.eliminarParaUsuario(idUsuario);
@@ -160,6 +159,18 @@ public class ChatMensajeriaService {
         Usuario usuario = obtenerUsuarioValidado(idUsuario);
         validarEsParticipante(chat, usuario);
         return chat;
+    }
+
+    public Mensaje consultarMensajeVisible(long idChat, long idMensaje, long idUsuario) {
+        Chat chat = obtenerChatValidado(idChat);
+        Usuario usuario = obtenerUsuarioValidado(idUsuario);
+        validarEsParticipante(chat, usuario);
+
+        Mensaje mensaje = buscarMensajeEnChat(chat, idMensaje);
+        if (mensaje.estaEliminadoPara(idUsuario)) {
+            throw new MensajeriaException("El mensaje no está disponible para este usuario.");
+        }
+        return mensaje;
     }
 
     public List<Chat> obtenerChatsDeUsuario(long idUsuario) {

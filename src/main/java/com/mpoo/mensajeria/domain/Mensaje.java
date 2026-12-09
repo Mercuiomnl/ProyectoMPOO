@@ -28,6 +28,9 @@ public abstract class Mensaje {
      * @param remitente usuario que envía el mensaje (no nulo)
      */
     protected Mensaje(long id, Usuario remitente) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("El ID del mensaje debe ser positivo.");
+        }
         this.id = id;
         this.remitente = Objects.requireNonNull(remitente, "El remitente no puede ser nulo.");
         this.fechaEnvio = LocalDateTime.now();

@@ -2,4 +2,3 @@
 target/
 *.class
 *.jar
-!target/mensajeria-1.0.0.jar

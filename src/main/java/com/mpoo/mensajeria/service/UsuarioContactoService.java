@@ -26,25 +26,16 @@ public class UsuarioContactoService {
             String nombreUsuario,
             String telefono) {
 
-        if (nombreUsuario == null || nombreUsuario.isBlank()) {
-            throw new IllegalArgumentException(
-                    "El nombre de usuario es obligatorio."
-            );
-        }
+        String nombreUsuarioValidado = validarTexto(nombreUsuario, "El nombre de usuario es obligatorio.");
+        String telefonoValidado = validarTexto(telefono, "El teléfono es obligatorio.");
 
-        if (telefono == null || telefono.isBlank()) {
-            throw new IllegalArgumentException(
-                    "El teléfono es obligatorio."
-            );
-        }
-
-        if (usuarioRepository.existeNombreUsuario(nombreUsuario)) {
+        if (usuarioRepository.existeNombreUsuario(nombreUsuarioValidado)) {
             throw new IllegalArgumentException(
                     "El nombre de usuario ya está registrado."
             );
         }
 
-        if (usuarioRepository.existeTelefono(telefono)) {
+        if (usuarioRepository.existeTelefono(telefonoValidado)) {
             throw new IllegalArgumentException(
                     "El teléfono ya está registrado."
             );
@@ -53,8 +44,8 @@ public class UsuarioContactoService {
         Usuario usuario = new Usuario(
                 usuarioRepository.generarId(),
                 nombre,
-                nombreUsuario,
-                telefono
+                nombreUsuarioValidado,
+                telefonoValidado
         );
 
         usuarioRepository.guardar(usuario);
@@ -69,7 +60,10 @@ public class UsuarioContactoService {
     }
 
     public Usuario buscarUsuarioPorNombreUsuario(String nombreUsuario) {
-        return usuarioRepository.buscarPorNombreUsuario(nombreUsuario)
+        if (nombreUsuario == null || nombreUsuario.isBlank()) {
+            throw new IllegalArgumentException("El nombre de usuario es obligatorio.");
+        }
+        return usuarioRepository.buscarPorNombreUsuario(nombreUsuario.trim())
                 .orElseThrow(() -> new UsuarioNoEncontradoException(
                         "No existe el usuario: " + nombreUsuario
                 ));
@@ -169,7 +163,9 @@ public class UsuarioContactoService {
         Contacto contacto = buscarContacto(idPropietario, idContacto);
 
         try {
-            contacto.agregarGrupo(nombreGrupo);
+            if (!contacto.agregarGrupo(nombreGrupo)) {
+                throw new ContactoInvalidoException("El grupo ya existe en este contacto.");
+            }
         } catch (IllegalArgumentException | NullPointerException e) {
             throw new ContactoInvalidoException(
                     "No se pudo agregar el grupo: " + e.getMessage()
@@ -194,5 +190,12 @@ public class UsuarioContactoService {
     public List<Contacto> obtenerContactos(long idPropietario) {
         Usuario propietario = buscarUsuarioPorId(idPropietario);
         return new ArrayList<>(propietario.getContactos());
+    }
+
+    private String validarTexto(String valor, String mensaje) {
+        if (valor == null || valor.isBlank()) {
+            throw new IllegalArgumentException(mensaje);
+        }
+        return valor.trim();
     }
 }

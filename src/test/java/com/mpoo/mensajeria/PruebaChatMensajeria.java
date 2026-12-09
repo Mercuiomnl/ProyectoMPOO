@@ -4,7 +4,6 @@ import com.mpoo.mensajeria.domain.Chat;
 import com.mpoo.mensajeria.domain.EstadoMensaje;
 import com.mpoo.mensajeria.domain.GrupoChat;
 import com.mpoo.mensajeria.domain.Mensaje;
-import com.mpoo.mensajeria.domain.MensajeImagen;
 import com.mpoo.mensajeria.domain.MensajeTexto;
 import com.mpoo.mensajeria.domain.Usuario;
 import com.mpoo.mensajeria.exception.OperacionNoPermitidaException;
@@ -34,8 +33,8 @@ public class PruebaChatMensajeria {
         // 1. Chat individual y mensajes polimórficos
         Chat chat = chatService.crearChatIndividual(u1.getId(), u2.getId());
         MensajeTexto m1 = chatService.enviarMensajeTexto(chat.getId(), u1.getId(), "Mensaje de prueba");
-        MensajeImagen m2 = chatService.enviarMensajeImagen(chat.getId(), u2.getId(), "/img/foto.png", "PNG");
-        verificar(chat.getMensajes().size() == 2, "Envío de texto e imagen");
+        chatService.enviarMensajeTexto(chat.getId(), u2.getId(), "Segundo mensaje de prueba");
+        verificar(chat.getMensajes().size() == 2, "Envío de mensajes de texto");
 
         // 2. Estado de lectura
         chatService.marcarMensajeComoLeido(chat.getId(), m1.getId(), u2.getId());
