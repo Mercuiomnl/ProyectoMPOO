@@ -1,6 +1,6 @@
 # ProyectoMPOO
 
-Sistema de mensajería en Java 25 con almacenamiento en memoria, una API REST y una demostración de consola.
+Sistema de mensajería desarrollado en Java 25, con almacenamiento en memoria, consola interactiva y API REST mediante Spring Boot.
 
 ## Requisitos
 
@@ -46,22 +46,58 @@ mvn "-Djava.version=21" clean verify
 ```
 
 Este override solo sirve para una verificación local con Java 21; no confirma compatibilidad con Java 25 ni reemplaza la compilación oficial.
-El mismo override se puede aplicar a otros objetivos Maven mientras uses JDK 21, por ejemplo `mvn "-Djava.version=21" clean compile` para la consola o `mvn "-Djava.version=21" spring-boot:run` para la API.
 
-## Ejecutar la demostración de consola
+## Ejecutar la consola interactiva
 
-Desde la raíz, compila las clases principales y luego ejecuta la demostración:
+La consola interactiva permite utilizar las funciones principales del sistema mediante un menú en terminal.
+
+Primero genera el JAR:
+
+```powershell
+mvn clean verify
+```
+
+Después ejecuta:
+
+```powershell
+java -jar target\mensajeria-1.0.0.jar --consola
+```
+
+El menú permite:
+
+1. Registrar usuarios.
+2. Listar usuarios.
+3. Agregar contactos.
+4. Listar contactos de un usuario.
+5. Crear chats individuales.
+6. Crear grupos.
+7. Listar chats de un usuario.
+8. Enviar mensajes de texto.
+9. Consultar mensajes visibles de un chat.
+0. Salir.
+
+Para terminar la ejecución, selecciona la opción `0`.
+
+La consola utiliza repositorios en memoria. Sus datos son independientes de los utilizados por la API REST.
+
+## Demostración automática de consola
+
+El proyecto también conserva `ConsolaDemostracion`, que ejecuta un flujo de ejemplo sin interacción del usuario.
+
+Desde la raíz, compila las clases principales y ejecuta:
 
 ```powershell
 mvn clean compile
 java -cp target\classes com.mpoo.mensajeria.ConsolaDemostracion
 ```
 
-La demostración crea usuarios, un contacto, un chat individual y un grupo; envía mensajes y muestra un resumen. Usa repositorios en memoria independientes de la API y termina al completar el flujo.
+La demostración crea usuarios, un contacto, un chat individual y un grupo; envía mensajes y muestra un resumen. Utiliza repositorios en memoria y termina al completar el flujo.
 
 ### Ejecutar los ejecutores manuales de `src/test/java`
 
-Los ejecutores `PruebaUsuarioContacto`, `PruebaChatMensajeria` y `PruebaIntegracionMensajeria` tienen su propio `main`. Maven los compila, pero no los ejecuta como pruebas JUnit. Para lanzar los tres desde `EjecutorGeneralPruebas`:
+Los ejecutores `PruebaUsuarioContacto`, `PruebaChatMensajeria` y `PruebaIntegracionMensajeria` tienen su propio `main`. Maven los compila, pero no los ejecuta como pruebas JUnit.
+
+Para lanzar los tres desde `EjecutorGeneralPruebas`:
 
 ```powershell
 mvn test-compile
@@ -72,13 +108,19 @@ Si una comprobación falla, el ejecutor lanza un error y el proceso termina con 
 
 ## Ejecutar la API REST
 
+La aplicación también puede ejecutarse como servidor HTTP.
+
+### Con Maven
+
 Inicia el servidor desde la raíz:
 
 ```powershell
 mvn spring-boot:run
 ```
 
-Por defecto escucha en `http://localhost:8080`. Para cambiar el puerto en PowerShell:
+Por defecto escucha en `http://localhost:8080`.
+
+Para cambiar el puerto en PowerShell:
 
 ```powershell
 $env:SERVER_PORT = "8081"
@@ -97,18 +139,31 @@ Para repetir esa secuencia desde cero, detén y vuelve a iniciar la aplicación:
 
 ### Ejecutar el JAR empaquetado
 
-`mvn clean verify` genera `target\mensajeria-1.0.0.jar`. Puedes iniciar la API directamente con:
+El comando `mvn clean verify` genera `target\mensajeria-1.0.0.jar`.
+
+Para iniciar la API REST directamente con el JAR:
 
 ```powershell
 java -jar target\mensajeria-1.0.0.jar
 ```
 
-Para usar otro puerto con el JAR:
+Para usar otro puerto:
 
 ```powershell
 $env:SERVER_PORT = "8081"
 java -jar target\mensajeria-1.0.0.jar
 ```
+
+## Modos de ejecución
+
+El mismo JAR permite iniciar dos modos independientes:
+
+| Modo | Comando |
+| --- | --- |
+| Consola interactiva | `java -jar target\mensajeria-1.0.0.jar --consola` |
+| API REST | `java -jar target\mensajeria-1.0.0.jar` |
+
+Los dos modos utilizan repositorios en memoria independientes. Los usuarios y mensajes registrados en uno no se comparten con el otro.
 
 ## Endpoints principales
 

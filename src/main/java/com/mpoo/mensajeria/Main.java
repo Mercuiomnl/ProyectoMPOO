@@ -1,3 +1,4 @@
+
 package com.mpoo.mensajeria;
 
 import com.mpoo.mensajeria.repository.ChatRepository;
@@ -14,6 +15,12 @@ import org.springframework.context.annotation.Bean;
 public class Main {
 
     public static void main(String[] args) {
+
+        if (args.length > 0 && "--consola".equalsIgnoreCase(args[0])) {
+            ConsolaInteractiva.main(args);
+            return;
+        }
+
         SpringApplication.run(Main.class, args);
     }
 
